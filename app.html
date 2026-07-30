@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Lily的工作台">
+<meta name="theme-color" content="#eef6ff">
+<title>🐼 Lily的工作台</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #eef6ff;
+    --bg-soft: #f4f9fe;
+    --card-bg: #ffffff;
+    --primary: #3b8ee6;
+    --primary-light: #d8ebfc;
+    --primary-dark: #2d7dd2;
+    --accent: #5cc4f0;
+    --text: #2c3e50;
+    --text-light: #6b7e92;
+    --text-faint: #a0b4c8;
+    --border: #d9e8f6;
+    --border-accent: #3b8ee6;
+    --success: #4ecca3;
+    --danger: #e85d6b;
+    --shadow: 0 2px 12px rgba(59, 142, 230, 0.08);
+    --shadow-hover: 0 4px 20px rgba(59, 142, 230, 0.14);
+    --radius: 16px;
+    --sidebar-w: 76px;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+    background: linear-gradient(180deg, #eef6ff 0%, #f4f9fe 100%);
+    color: var(--text);
+    line-height: 1.6;
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* ===== Top Bar (slim) ===== */
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px 10px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-icon {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(59,142,230,0.3);
+  }
+  .brand-text { font-size: 16px; font-weight: 700; color: var(--text); }
+  .brand-sub { font-size: 10px; color: var(--text-faint); margin-top: 1px; }
+  .user-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    background: var(--card-bg);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--text-light);
+    box-shadow: var(--shadow);
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .user-pill:active { transform: scale(0.96); }
+  .user-pill .avatar {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--primary-light);
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    overflow: hidden;
+  }
+  .user-pill .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-pill.login-hint { background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%); color: #fff; }
+  .user-pill.login-hint .avatar { background: rgba(255,255,255,0.25); color: #fff; }
+
+  /* ===== Main Layout: Sidebar + Content ===== */
+  .main-layout {
+    display: flex;
+    max-width: 480px;
+    margin: 0 auto;
+    gap: 6px;
+    padding: 0 8px 0 6px;
+  }
+
+  /* ===== Left Sidebar (optimized: wider, more breathing room) ===== */
+  .sidebar {
+    width: var(--sidebar-w);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px 0;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+  }
+  .side-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 14px 6px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    background: transparent;
+    border: 2px solid transparent;
+    position: relative;
+  }
+  .side-tab .side-emoji {
+    font-size: 24px;
+    line-height: 1;
+    transition: transform 0.2s;
+  }
+  .side-tab .side-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-light);
+    text-align: center;
+    line-height: 1.2;
+  }
+  .side-tab.active {
+    background: var(--card-bg);
+    border-color: var(--primary);
+    box-shadow: 0 2px 12px rgba(59,142,230,0.14);
+  }
+  .side-tab.active .side-emoji { transform: scale(1.18); }
+  .side-tab.active .side-label { color: var(--primary); }
+  .side-tab:active { transform: scale(0.93); }
+  .side-tab.active::before {
+    content: '';
+    position: absolute;
+    left: -8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 3px;
+    height: 56%;
+    background: var(--primary);
+    border-radius: 0 3px 3px 0;
+  }
+
+  /* ===== Content Area ===== */
+  .content-area {
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 40px;
+  }
+
+  /* ===== Hero / Dashboard Card ===== */
+  .hero-card {
+    background: linear-gradient(135deg, #f0f7ff 0%, #dceefe 100%);
+    border-radius: 18px;
+    padding: 14px 14px 12px;
+    margin-bottom: 12px;
+    border-left: 4px solid var(--border-accent);
+    box-shadow: var(--shadow);
+  }
+  .hero-main {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .hero-date {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .hero-date .day { font-size: 11px; font-weight: 500; color: var(--text-light); margin-left: 6px; }
+  .hero-streak {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: var(--text-light);
+    background: var(--card-bg);
+    padding: 5px 10px;
+    border-radius: 20px;
+  }
+  .hero-streak .num { font-size: 15px; font-weight: 700; color: var(--accent); }
+  .hero-sub {
+    font-size: 11px;
+    color: var(--text-light);
+    margin-bottom: 10px;
+  }
+  .checkin-btn {
+    width: 100%;
+    border: none;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border-radius: 22px;
+    padding: 10px 0;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 12px rgba(59,142,230,0.22);
+  }
+  .checkin-btn:active { transform: scale(0.97); }
+  .checkin-btn.checked {
+    background: linear-gradient(135deg, #4ecca3 0%, #3bb585 100%);
+    box-shadow: 0 4px 12px rgba(78,204,163,0.22);
+  }
+
+  /* ===== Module Section Card ===== */
+  .card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.3s ease;
+  }
+  .card:hover { box-shadow: var(--shadow-hover); }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px 8px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    border-bottom: 1px solid var(--border);
+  }
+  .card-header .emoji { font-size: 17px; }
+  .card-header .sub {
+    font-size: 10px;
+    color: var(--text-faint);
+    font-weight: 400;
+    margin-left: auto;
+  }
+  .card-body { padding: 10px 14px 14px; }
+
+  /* ===== Tab Content Switching ===== */
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; animation: fadeUp 0.3s ease; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ===== Module 1: Todo ===== */
+  .date-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    background: var(--bg-soft);
+    border-radius: 12px;
+    padding: 7px 10px;
+  }
+  .date-nav .nav-btn {
+    width: 28px; height: 28px;
+    border: none;
+    background: #fff;
+    border-radius: 50%;
+    font-size: 13px;
+    color: var(--primary);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.15s;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  }
+  .date-nav .nav-btn:active { transform: scale(0.9); }
+  .date-nav .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  .date-nav .date-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .date-nav .date-label .day-tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 5px;
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .todo-input-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .todo-input-row input {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-size: 13px;
+    color: var(--text);
+    background: var(--bg-soft);
+    transition: border-color 0.2s;
+    outline: none;
+    min-width: 0;
+  }
+  .todo-input-row input:focus { border-color: var(--primary); }
+  .todo-input-row .add-btn {
+    border: none;
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    color: #fff;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.15s;
+    white-space: nowrap;
+  }
+  .todo-input-row .add-btn:active { transform: scale(0.95); }
+
+  .todo-list { list-style: none; }
+  .todo-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 9px 10px;
+    background: var(--bg-soft);
+    border-radius: 10px;
+    margin-bottom: 7px;
+    transition: opacity 0.3s, transform 0.3s;
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .todo-item.removing { opacity: 0; transform: translateX(40px); }
+  .todo-item .check-box {
+    width: 20px; height: 20px; min-width: 20px;
+    border: 2px solid var(--text-faint);
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s;
+    margin-top: 1px;
+  }
+  .todo-item .check-box.checked { background: var(--success); border-color: var(--success); }
+  .todo-item .check-box.checked::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+  .todo-item .todo-text {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .todo-item.done .todo-text { text-decoration: line-through; color: var(--text-faint); }
+  .todo-item .todo-text-edit {
+    flex: 1;
+    border: 2px solid var(--primary);
+    border-radius: 8px;
+    padding: 4px 6px;
+    font-size: 13px;
+    color: var(--text);
+    outline: none;
+    background: #fff;
+    font-family: inherit;
+  }
+  .todo-item .item-actions {
+    display: flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .todo-item .item-actions button {
+    border: none;
+    background: transparent;
+    font-size: 10px;
+    padding: 4px 6px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: background 0.15s;
+    color: var(--text-light);
+  }
+  .todo-item .item-actions .edit-btn:active { background: var(--primary-light); }
+  .todo-item .item-actions .del-btn { color: var(--danger); }
+  .todo-item .item-actions .del-btn:active { background: var(--primary-light); }
+  .empty-hint {
+    text-align: center;
+    color: var(--text-faint);
+    font-size: 12px;
+    padding: 16px 0;
+  }
+
+  /* ===== Module 2 & 4: News / Topics ===== */
+  .news-item, .topic-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .news-item:last-child, .topic-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .news-item:first-child, .topic-item:first-child { padding-top: 0; }
+  .news-title, .topic-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.5;
+  }
+  .news-title .num, .topic-title .num {
+    display: inline-block;
+    color: var(--primary);
+    font-weight: 700;
+    margin-right: 4px;
+  }
+  .news-summary {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.55;
+  }
+  .news-source {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 3px;
+  }
+  .news-source::before { content: '📎 '; }
+  .topic-tip {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.55;
+    background: var(--bg-soft);
+    border-radius: 8px;
+    padding: 7px 9px;
+    margin-top: 4px;
+  }
+  .topic-tip::before { content: '💡 '; }
+
+  /* ===== Module 3: Interview ===== */
+  .qa-item {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .qa-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .qa-item:first-child { padding-top: 0; }
+  .qa-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px; height: 20px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    border-radius: 50%;
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 6px;
+    flex-shrink: 0;
+  }
+  .qa-question {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 3px;
+  }
+  .qa-toggle {
+    font-size: 11px;
+    color: var(--primary);
+    cursor: pointer;
+    padding-left: 26px;
+    user-select: none;
+  }
+  .qa-toggle:active { opacity: 0.6; }
+  .qa-answer {
+    font-size: 12px;
+    color: var(--text-light);
+    line-height: 1.6;
+    padding-left: 26px;
+    display: none;
+    margin-top: 5px;
+  }
+  .qa-answer.show { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* ===== Refresh Button ===== */
+  .refresh-row {
+    display: flex;
+    justify-content: center;
+    padding: 14px 0 4px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border);
+  }
+  .refresh-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    border: 2px solid var(--primary-light);
+    background: var(--bg-soft);
+    color: var(--primary);
+    border-radius: 20px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .refresh-btn:active { transform: scale(0.95); }
+  .refresh-btn .refresh-icon {
+    display: inline-block;
+    font-size: 15px;
+    transition: transform 0.5s ease;
+  }
+  .refresh-btn.spinning .refresh-icon {
+    transform: rotate(360deg);
+  }
+  .refresh-btn.spinning {
+    background: var(--primary-light);
+    border-color: var(--primary);
+  }
+  .refresh-counter {
+    text-align: center;
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 6px;
+  }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    background: rgba(44, 62, 80, 0.92);
+    color: #fff;
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-size: 13px;
+    font-weight: 500;
+    z-index: 9999;
+    opacity: 0;
+    transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    pointer-events: none;
+    white-space: nowrap;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .footer {
+    text-align: center;
+    padding: 16px 0 10px;
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+  .footer .heart { color: var(--primary); }
+
+  /* ===== Content fade for refresh ===== */
+  .refreshing {
+    animation: refreshFade 0.4s ease;
+  }
+  @keyframes refreshFade {
+    0% { opacity: 1; }
+    40% { opacity: 0.2; }
+    100% { opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== Top Bar ===== -->
+<div class="top-bar">
+  <div class="brand">
+    <div class="brand-icon">🐼</div>
+    <div>
+      <div class="brand-text">Lily的工作台</div>
+      <div class="brand-sub">每日成长 · 工作日报</div>
+    </div>
+  </div>
+  <div class="user-pill login-hint" id="userPill" onclick="onUserPillClick()">
+    <div class="avatar" id="userAvatar">L</div>
+    <span id="userName">点击登录</span>
+  </div>
+</div>
+
+<!-- ===== Main Layout: Sidebar + Content ===== -->
+<div class="main-layout">
+
+  <!-- Left Sidebar -->
+  <div class="sidebar">
+    <div class="side-tab active" data-tab="todo" onclick="switchTab('todo')">
+      <span class="side-emoji">📋</span>
+      <span class="side-label">计划</span>
+    </div>
+    <div class="side-tab" data-tab="ai" onclick="switchTab('ai')">
+      <span class="side-emoji">🤖</span>
+      <span class="side-label">AI</span>
+    </div>
+    <div class="side-tab" data-tab="java" onclick="switchTab('java')">
+      <span class="side-emoji">☕</span>
+      <span class="side-label">面试</span>
+    </div>
+    <div class="side-tab" data-tab="topic" onclick="switchTab('topic')">
+      <span class="side-emoji">📸</span>
+      <span class="side-label">自媒</span>
+    </div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content-area">
+
+    <!-- Hero Card -->
+    <div class="hero-card">
+      <div class="hero-main">
+        <div class="hero-date" id="heroDate">7月31日<span class="day">周五</span></div>
+        <div class="hero-streak">
+          🔥 <span class="num" id="streakNum">0</span> 天
+        </div>
+      </div>
+      <div class="hero-sub" id="heroSub">花 10 分钟了解今天的工作世界吧～</div>
+      <button class="checkin-btn" id="checkinBtn" onclick="doCheckin()">📖 今日已阅读，打卡!</button>
+    </div>
+
+    <!-- ===== Module 1: Todo ===== -->
+    <div class="tab-panel active" id="panel-todo">
+      <div class="card">
+        <div class="card-header">
+          <span class="emoji">📋</span> 每日计划
+          <span class="sub">支持 5 天回看</span>
+        </div>
+        <div class="card-body">
+          <div class="date-nav">
+            <button class="nav-btn" id="prevDay" onclick="changeDay(-1)">‹</button>
+            <span class="date-label" id="dateLabel">2026-07-31 <span class="day-tag">今天</span></span>
+            <button class="nav-btn" id="nextDay" onclick="changeDay(1)">›</button>
+          </div>
+          <div class="todo-input-row">
+            <input type="text" id="todoInput" placeholder="输入今日计划..." maxlength="100">
+            <button class="add-btn" onclick="addTodo()">添加</button>
+          </div>
+          <ul class="todo-list" id="todoList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Module 2: AI News ===== -->
+    <div class="tab-panel" id="panel-ai">
+      <div class="card">
+        <div class="card-header">
+          <span class="emoji">🤖</span> 当日 AI 热点
+          <span class="sub">Java 程序员视角</span>
+        </div>
+        <div class="card-body" id="aiNews"></div>
+        <div class="refresh-row">
+          <button class="refresh-btn" id="refreshAI" onclick="refreshContent('ai')">
+            <span class="refresh-icon">🔄</span> 换一批
+          </button>
+        </div>
+        <div class="refresh-counter" id="counterAI">第 1 组 / 共 3 组</div>
+      </div>
+    </div>
+
+    <!-- ===== Module 3: Java Interview ===== -->
+    <div class="tab-panel" id="panel-java">
+      <div class="card">
+        <div class="card-header">
+          <span class="emoji">☕</span> Java 面试知识点
+          <span class="sub">2026 高频 10 题</span>
+        </div>
+        <div class="card-body" id="javaQA"></div>
+        <div class="refresh-row">
+          <button class="refresh-btn" id="refreshJava" onclick="refreshContent('java')">
+            <span class="refresh-icon">🔄</span> 换一批
+          </button>
+        </div>
+        <div class="refresh-counter" id="counterJava">第 1 组 / 共 3 组</div>
+      </div>
+    </div>
+
+    <!-- ===== Module 4: Topics ===== -->
+    <div class="tab-panel" id="panel-topic">
+      <div class="card">
+        <div class="card-header">
+          <span class="emoji">📸</span> 自媒体热点
+          <span class="sub">图文·生活记录</span>
+        </div>
+        <div class="card-body" id="topics"></div>
+        <div class="refresh-row">
+          <button class="refresh-btn" id="refreshTopic" onclick="refreshContent('topic')">
+            <span class="refresh-icon">🔄</span> 换一批
+          </button>
+        </div>
+        <div class="refresh-counter" id="counterTopic">第 1 组 / 共 3 组</div>
+      </div>
+    </div>
+
+    <div class="footer">
+      Made with <span class="heart">♥</span> by WorkBuddy · Lily 专属
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- 微信小程序桥接 -->
+<script>
+window.__lilyWxReady = false;
+window.__lilyUser = null;
+
+if (typeof window.wx !== 'undefined') {
+  if (window.wx.miniProgram) {
+    window.__lilyWxReady = true;
+    window.addEventListener('message', function(e) {
+      try {
+        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (data && data.type === 'wx_user') {
+          applyWxUser(data.payload);
+        }
+      } catch(err) {}
+    });
+  }
+}
+</script>
+
+<script>
+// ===================== 全局状态 =====================
+const today = new Date();
+let currentOffset = 0;
+
+// 刷新轮换索引
+const refreshIndex = { ai: 0, java: 0, topic: 0 };
+
+// ===================== 工具函数 =====================
+function formatDate(d) {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function getDateKey(offset) {
+  const d = new Date(today);
+  d.setDate(d.getDate() + offset);
+  return formatDate(d);
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 2000);
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+// ===================== 微信登录态 =====================
+function applyWxUser(user) {
+  if (!user) return;
+  window.__lilyUser = user;
+  const pill = document.getElementById('userPill');
+  const avatar = document.getElementById('userAvatar');
+  const name = document.getElementById('userName');
+  name.textContent = user.nickName || '已登录';
+  if (user.avatarUrl) {
+    avatar.innerHTML = `<img src="${user.avatarUrl}" alt="">`;
+  } else {
+    avatar.textContent = (user.nickName || 'L').charAt(0).toUpperCase();
+  }
+  pill.classList.remove('login-hint');
+  showToast('✅ 微信登录成功 · ' + (user.nickName || ''));
+}
+
+function onUserPillClick() {
+  if (window.__lilyUser) {
+    showToast(`已登录 · ${window.__lilyUser.nickName || '微信用户'}`);
+    return;
+  }
+  showToast('请通过微信小程序打开此页面以登录');
+}
+
+// ===================== Tab 切换 =====================
+function switchTab(target) {
+  document.querySelectorAll('.side-tab').forEach(t => t.classList.remove('active'));
+  document.querySelector(`.side-tab[data-tab="${target}"]`).classList.add('active');
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + target).classList.add('active');
+}
+
+// ===================== 顶部日期 + 连续天数 =====================
+function getStreakKey() { return 'lily_streak'; }
+function getCheckinKey(dateKey) { return 'lily_checkin_' + dateKey; }
+
+function loadStreak() {
+  try {
+    return JSON.parse(localStorage.getItem(getStreakKey()) || '{"count":0,"lastDate":""}');
+  } catch(e) { return {count:0, lastDate:''}; }
+}
+
+function saveStreak(s) {
+  localStorage.setItem(getStreakKey(), JSON.stringify(s));
+}
+
+function updateStreakDisplay() {
+  const s = loadStreak();
+  document.getElementById('streakNum').textContent = s.count || 0;
+  const todayKey = formatDate(today);
+  const btn = document.getElementById('checkinBtn');
+  if (s.lastDate === todayKey) {
+    btn.classList.add('checked');
+    btn.textContent = '✓ 今日已完成打卡';
+  } else {
+    btn.classList.remove('checked');
+    btn.textContent = '📖 今日已阅读，打卡!';
+  }
+}
+
+function doCheckin() {
+  const todayKey = formatDate(today);
+  const s = loadStreak();
+  if (s.lastDate === todayKey) {
+    showToast('今日已打卡，明天再来吧～');
+    return;
+  }
+  const yesterday = new Date(today);
+  yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayKey = formatDate(yesterday);
+  if (s.lastDate === yesterdayKey) {
+    s.count = (s.count || 0) + 1;
+  } else {
+    s.count = 1;
+  }
+  s.lastDate = todayKey;
+  saveStreak(s);
+  localStorage.setItem(getCheckinKey(todayKey), '1');
+  updateStreakDisplay();
+  showToast('🎉 打卡成功！连续 ' + s.count + ' 天');
+}
+
+function initHero() {
+  const month = today.getMonth() + 1;
+  const day = today.getDate();
+  const weekDays = ['周日','周一','周二','周三','周四','周五','周六'];
+  const weekDay = weekDays[today.getDay()];
+  document.getElementById('heroDate').innerHTML = `${month}月${day}日<span class="day">${weekDay}</span>`;
+  document.getElementById('heroSub').textContent = `花 10 分钟了解今天的工作世界吧～ · ${formatDate(today)}`;
+  updateStreakDisplay();
+}
+
+// ===================== 模块一：每日计划 =====================
+function getDayLabel(offset) {
+  if (offset === 0) return '今天';
+  if (offset === -1) return '昨天';
+  return `T${offset}`;
+}
+
+function renderDateNav() {
+  const dateStr = getDateKey(currentOffset);
+  const label = document.getElementById('dateLabel');
+  label.innerHTML = `${dateStr} <span class="day-tag">${getDayLabel(currentOffset)}</span>`;
+  document.getElementById('prevDay').disabled = currentOffset <= -5;
+  document.getElementById('nextDay').disabled = currentOffset >= 0;
+}
+
+function changeDay(dir) {
+  const newOffset = currentOffset + dir;
+  if (newOffset < -5 || newOffset > 0) return;
+  currentOffset = newOffset;
+  renderDateNav();
+  renderTodos();
+}
+
+function getTodos(dateKey) {
+  try {
+    return JSON.parse(localStorage.getItem('lily_todo_' + dateKey) || '[]');
+  } catch(e) { return []; }
+}
+
+function saveTodos(dateKey, todos) {
+  localStorage.setItem('lily_todo_' + dateKey, JSON.stringify(todos));
+}
+
+function addTodo() {
+  const input = document.getElementById('todoInput');
+  const text = input.value.trim();
+  if (!text) { showToast('请输入计划内容'); return; }
+  const key = getDateKey(currentOffset);
+  const todos = getTodos(key);
+  todos.push({ id: Date.now(), text: text, done: false });
+  saveTodos(key, todos);
+  input.value = '';
+  renderTodos();
+  showToast('✅ 计划已添加');
+}
+
+function deleteTodo(id) {
+  const key = getDateKey(currentOffset);
+  const todos = getTodos(key);
+  const itemEl = document.querySelector(`[data-id="${id}"]`);
+  if (itemEl) {
+    itemEl.classList.add('removing');
+    setTimeout(() => {
+      saveTodos(key, todos.filter(t => t.id !== id));
+      renderTodos();
+      showToast('🗑️ 已删除');
+    }, 280);
+  } else {
+    saveTodos(key, todos.filter(t => t.id !== id));
+    renderTodos();
+  }
+}
+
+function toggleTodo(id) {
+  const key = getDateKey(currentOffset);
+  const todos = getTodos(key);
+  const todo = todos.find(t => t.id === id);
+  if (todo) {
+    todo.done = !todo.done;
+    saveTodos(key, todos);
+    renderTodos();
+  }
+}
+
+function editTodo(id) {
+  const itemEl = document.querySelector(`[data-id="${id}"]`);
+  if (!itemEl) return;
+  const textEl = itemEl.querySelector('.todo-text');
+  const oldText = textEl.textContent;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.className = 'todo-text-edit';
+  input.value = oldText;
+  input.maxLength = 100;
+  textEl.replaceWith(input);
+  input.focus();
+  input.select();
+
+  let saved = false;
+  const save = () => {
+    if (saved) return;
+    saved = true;
+    const newText = input.value.trim();
+    const key = getDateKey(currentOffset);
+    const todos = getTodos(key);
+    const todo = todos.find(t => t.id === id);
+    if (todo && newText) {
+      todo.text = newText;
+      saveTodos(key, todos);
+      showToast('✏️ 已更新');
+    }
+    renderTodos();
+  };
+  input.addEventListener('blur', save);
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') input.blur();
+    if (e.key === 'Escape') { saved = true; renderTodos(); }
+  });
+}
+
+function renderTodos() {
+  const key = getDateKey(currentOffset);
+  const todos = getTodos(key);
+  const list = document.getElementById('todoList');
+  if (todos.length === 0) {
+    list.innerHTML = `<div class="empty-hint">${currentOffset === 0 ? '暂无计划，快来添加吧～' : '当天没有记录计划'}</div>`;
+    return;
+  }
+  list.innerHTML = todos.map(t => `
+    <li class="todo-item ${t.done ? 'done' : ''}" data-id="${t.id}">
+      <div class="check-box ${t.done ? 'checked' : ''}" onclick="toggleTodo(${t.id})"></div>
+      <span class="todo-text">${escapeHtml(t.text)}</span>
+      <div class="item-actions">
+        <button class="edit-btn" onclick="editTodo(${t.id})">编辑</button>
+        <button class="del-btn" onclick="deleteTodo(${t.id})">删除</button>
+      </div>
+    </li>
+  `).join('');
+}
+
+// ===================== 模块二：AI 热点（3组数据轮换） =====================
+const aiNewsDataSet = [
+  // 第1组
+  [
+    { title: 'Spring AI 2.0 正式发布，Java AI 开发的分水岭', summary: '基于 Spring Boot 4 + Jakarta EE 11 构建，ChatClient 统一入口，工具调用循环提升至 Advisor 链，MCP 默认传输改为 Streamable HTTP，支持生产级横向扩展。', source: '腾讯云开发者社区' },
+    { title: 'Spring Boot 4.1.0 GA 发布，原生支持 gRPC', summary: '新增 gRPC 自动配置、InetAddressFilter 防 SSRF、OpenTelemetry 可观测性增强，最低要求 Java 17，支持至 Java 26。', source: 'JavaRubberDuck / Spring.io' },
+    { title: 'Spring AI Agent Skills 上线，Claude Code 式能力扩展', summary: 'spring-ai-agent-utils 发布，提供文件读写、Shell 执行、Web 抓取、技能加载等可组合工具，可直接复用 Claude Code 的 SKILL.md 规范。', source: 'Spring AI Community' },
+    { title: 'Spring 之父 Rod Johnson 回归，推出 Embabel AI Agent 框架', summary: '基于 GOAP（目标导向行动规划）的确定性 Agent 编排框架，每个 Action 有前置条件和效果，规划器自动链式执行并支持重规划。', source: 'dev.to' },
+    { title: 'Capstead 项目为 Spring AI 带来治理与可观测性', summary: '解决 Spring AI 缺失的 Prompt 审计、工具调用链追踪、策略执行等企业级问题，以独立层叠加在 Spring AI 之上。', source: 'Spring.io / This Week in Spring' }
+  ],
+  // 第2组
+  [
+    { title: 'LangChain4j 1.0 正式版发布，Java 生态 LLM 编排框架成熟', summary: '支持 OpenAI/Anthropic/Google 等 20+ 模型提供商，内置 RAG 管道、Agent 工具调用、结构化输出，与 Spring Boot 深度集成。', source: 'LangChain4j GitHub' },
+    { title: 'Jlama：纯 Java 实现的 LLM 推理引擎登上生产舞台', summary: '无需 Python 依赖，用 Java 21 向量 API + GraalVM 实现本地大模型推理，支持 GGUF 格式，适合边缘端隐私场景部署。', source: 'Jlama.dev / JEP 460' },
+    { title: 'Quarkus 3.15 集成 LangChain4j，云原生 AI 应用一步到位', summary: '通过 quarkus-langchain4j 扩展实现编译时注入、原生镜像兼容，启动内存仅传统方案的 1/10，适合 Serverless 场景。', source: 'Quarkus.io' },
+    { title: 'MCP（Model Context Protocol）协议获 Spring AI 原生支持', summary: 'Anthropic 开源的 MCP 标准统一了 AI 模型与外部工具的通信协议，Spring AI 2.0 内置 MCP Client/Server，实现跨框架工具复用。', source: 'Anthropic / Spring.io' },
+    { title: 'GraalVM 24.2 支持 AI 推理加速，Java 原生镜像 + GPU 推理', summary: '新增 GPU 管线传递 API，原生镜像中可直接调用 CUDA/TensorRT，Java AI 应用启动时间 <50ms，内存占用降低 60%。', source: 'Oracle GraalVM Blog' }
+  ],
+  // 第3组
+  [
+    { title: 'OpenAI 官方 Java SDK 1.0 发布，告别第三方封装', summary: '原生支持 Java 17+，内置流式响应、函数调用、 Assistants API，与 Spring AI 互补——底层 SDK 供框架层调用，开发者可直接使用也可走框架。', source: 'OpenAI GitHub' },
+    { title: 'RAG 2.0 范式：从向量检索走向 Agentic RAG', summary: '传统 RAG 依赖向量相似度，Agentic RAG 引入 Agent 自主决策检索策略，支持多轮检索、查询重写、结果验证，准确率提升 40%+。', source: 'InfoQ / 机器之心' },
+    { title: 'Spring AI Vector Store 统一抽象层落地', summary: '一套 API 对接 PgVector/Redis Stack/Milvus/Chroma/Pinecone，切换向量库只需改配置，ChatClient 自动集成相似度检索。', source: 'Spring AI Reference' },
+    { title: 'AI 代码审查工具 CodeRabbit 支持 Java 项目深度分析', summary: '基于 AST 解析 + LLM 理解，自动审查 Spring Boot 注解一致性、JPA N+1 问题、线程安全风险，平均每次 PR 节省 20 分钟人工审查。', source: 'CodeRabbit Blog' },
+    { title: 'Java 25 正式纳入 Project Valhalla 值类型预览', summary: '值类型（Value Class）将彻底改变 Java 内存模型，减少对象头开销，对 AI 张量计算、高性能序列化场景意义重大，预计 Java 26 转正。', source: 'OpenJDK / InfoQ' }
+  ]
+];
+
+function renderAINews(setIndex) {
+  const data = aiNewsDataSet[setIndex];
+  const container = document.getElementById('aiNews');
+  container.innerHTML = data.map((n, i) => `
+    <div class="news-item">
+      <div class="news-title"><span class="num">${i + 1}.</span>${n.title}</div>
+      <div class="news-summary">${n.summary}</div>
+      <div class="news-source">${n.source}</div>
+    </div>
+  `).join('');
+  document.getElementById('counterAI').textContent = `第 ${setIndex + 1} 组 / 共 ${aiNewsDataSet.length} 组`;
+}
+
+// ===================== 模块三：Java 面试题（3组数据轮换） =====================
+const javaQADataSet = [
+  // 第1组
+  [
+    { q: 'Java 21 虚拟线程（Virtual Thread）的核心优势是什么？', a: '虚拟线程由 JVM 调度而非操作系统，创建成本极低（KB 级），可在单个 JVM 实例中创建百万级线程。它让开发者用同步阻塞式写法获得异步非阻塞的性能，特别适合 IO 密集型场景，无需 CompletableFuture 回调地狱。' },
+    { q: 'Java 17 密封类（Sealed Class）解决了什么问题？', a: '密封类通过 permits 关键字精确控制哪些类可以继承它，提供 closed hierarchy。编译器可穷举所有子类，使 switch 模式匹配做到类型安全 exhaustive check，避免遗漏分支。' },
+    { q: 'G1 GC 的调优关键参数有哪些？', a: '核心参数：-XX:MaxGCPauseMillis 设目标停顿（默认200ms）；-XX:G1HeapRegionSize 设 Region 大小（1-32MB）；-XX:InitiatingHeapOccupancyPercent 触发并发标记阈值（默认45%）。G1 适合大堆低延迟场景。' },
+    { q: 'ConcurrentHashMap（Java 8+）的线程安全实现原理？', a: 'Java 8 起放弃分段锁，改用 CAS + synchronized 锁单个桶头节点。put 时空桶用 CAS，非空桶 synchronized 锁住头节点。链表超 8 且数组超 64 转红黑树。读操作完全无锁（volatile 读）。' },
+    { q: 'MySQL 索引优化中，最左前缀原则和索引下推是什么？', a: '最左前缀：联合索引 (a,b,c) 只有从 a 开始连续匹配才命中。索引下推（ICP，5.6+）：存储引擎层用索引列条件过滤减少回表。如 WHERE a=? AND c LIKE "x%"，引擎层先按 a 再用 c 过滤。' },
+    { q: 'Redis 缓存穿透、击穿、雪崩的区别及解决方案？', a: '穿透：查不存在数据绕过缓存 → 布隆过滤器 + 缓存空值。击穿：热点 key 过期瞬间高并发 → 互斥锁重建 + 永不过期。雪崩：大量 key 同时过期 → 过期时间加随机值 + 多级缓存 + 限流降级。' },
+    { q: 'Spring Boot 自动装配的底层原理？', a: '@EnableAutoConfiguration 通过 AutoConfigurationImportSelector 读取 META-INF/spring/...AutoConfiguration.imports 文件（2.7+替代 spring.factories），加载配置类。每个用 @Conditional 按条件决定是否生效。' },
+    { q: 'Spring AI 2.0 中 ChatClient 和 ChatModel 的区别？', a: 'ChatClient 是高层 API，内置 Advisor 链，自动处理工具调用循环、记忆管理，适合业务开发。ChatModel 是底层模型抽象，直接对接厂商 SDK。2.0 明确：业务代码统一用 ChatClient。' },
+    { q: '微服务中如何实现服务熔断与降级？', a: '用 Resilience4j 或 Sentinel 监控失败率，超阈值进入 OPEN 拒绝请求，等待期后 HALF_OPEN 放行探测，成功则 CLOSED。降级返回兜底逻辑。核心：快速失败、防级联雪崩。' },
+    { q: 'CompletableFuture 的常用编排方法及注意事项？', a: 'thenApply 同步转换、thenCompose 异步串联、thenCombine 合并两个、allOf/anyOf 等待多个。注意：默认 ForkJoinPool，IO 密集需传自定义线程池；异常用 exceptionally/handle 捕获。' }
+  ],
+  // 第2组
+  [
+    { q: 'Java 21 模式匹配（Pattern Matching for switch）有哪些新能力？', a: 'switch 支持类型模式、守卫子句（when）、null 处理。配合密封类可做 exhaustive check，编译器检查所有子类分支。如 case Integer i when i > 0 -> ...，大幅减少 instanceof 强转样板代码。' },
+    { q: 'ZGC 和 Shenandoah GC 有什么区别？各适合什么场景？', a: 'ZGC（Oracle）：染色指针 + 读屏障，停顿 <1ms，支持 16TB 堆。Shenandoah（RedHat）： Brooks 转发指针 + 写屏障，停顿与堆大小无关。两者都适合超大堆低延迟，ZGC 更成熟，Shenandoah 内存开销略大。' },
+    { q: 'ThreadLocal 的内存泄漏原理及如何避免？', a: 'ThreadLocalMap 的 Entry 继承 WeakReference<ThreadLocal>，但 value 是强引用。线程销毁前如果不清 remove，value 无法回收。线程池中线程复用更危险。解决：用完必须 remove()，最好 try-finally 保证。' },
+    { q: 'AQS（AbstractQueuedSynchronizer）的核心原理？', a: 'AQS 用 volatile int state 表示同步状态，内部 CLH 双向队列管理等待线程。独占模式用 tryAcquire/tryRelease，共享模式用 tryAcquireShared/tryReleaseShared。ReentrantLock、Semaphore、CountDownLatch 都基于 AQS 实现。' },
+    { q: 'MySQL 的 MVCC（多版本并发控制）如何实现？', a: '每行隐藏列 trx_id（事务ID）和 roll_pointer（回滚指针）指向 undo log。ReadView 在事务首次查询时创建，包含活跃事务列表。RC 隔离级别每次查询新建 ReadView，RR 复用第一次的。可见性判断：trx_id < min || trx_id > max || 不在活跃列表中。' },
+    { q: 'Redis Cluster 的数据分片原理及 reshard 过程？', a: '16384 个哈希槽，CRC16(key) % 16384 定位槽。每个节点负责一部分槽。reshard 时通过 cluster setslot 迁移槽：先迁移 key（MIGRATE），再通知所有节点更新槽映射。客户端用 MOVED/ASK 重定向。' },
+    { q: 'Spring Cloud Gateway 的核心架构和过滤器链？', a: '基于 WebFlux + Netty，非阻塞。核心：Route（路由）= Predicate + Filter。过滤器分 GlobalFilter 和 GatewayFilter，有序执行。前端 Filter 做鉴权/限流，后端 Filter 做日志/响应修改。lb:// 协议自动集成服务发现。' },
+    { q: 'MyBatis 的一级缓存和二级缓存区别及失效场景？', a: '一级缓存：SqlSession 级别，默认开启，同一 Session 内相同查询走缓存，insert/update/delete 清空。二级缓存：Mapper 级别（namespace），需手动开启，跨 Session 共享。分布式环境下二级缓存有一致性问题，建议用 Redis 替代。' },
+    { q: '分布式锁的几种实现方式及对比？', a: 'Redis SETNX + 过期时间：简单但有续期问题（Redlock 解决）。ZooKeeper 临时顺序节点：强一致但性能低。MySQL 唯一索引：最简单但性能差。etcd Lease：K8s 生态首选。选型：CP 场景用 ZK/etcd，AP 场景用 Redis。' },
+    { q: 'Reactor 响应式编程中 Mono 和 Flux 的区别？', a: 'Mono：0 或 1 个元素的异步序列，适合单个结果查询。Flux：0 到 N 个元素的异步序列，适合流式数据。两者都是 Publisher，通过 subscribe 触发执行。操作符分同步（map/filter）和异步（flatMap/concatMap）。背压通过 Flux 限流。' }
+  ],
+  // 第3组
+  [
+    { q: 'Java 23 有哪些值得关注的新特性？', a: 'ZGC 默认分代模式（JEP 474）、Markdown 文档注释（JEP 470）、模式匹配基本类型预览（JEP 455）、灵活构造函数体预览（JEP 482）。还引入了作用域值（Scoped Values）正式版，替代 ThreadLocal 在虚拟线程场景的使用。' },
+    { q: 'volatile 关键字的语义及与 synchronized 的区别？', a: 'volatile 保证可见性（直接读主内存）和有序性（禁止指令重排序，插入内存屏障），但不保证原子性。synchronized 保证原子性+可见性+有序性。volatile 适合状态标志位，synchronized 适合复合操作。Java 9+ 用 VarHandle 增强。' },
+    { q: 'ThreadPoolExecutor 的 7 个核心参数及工作流程？', a: 'corePoolSize、maximumPoolSize、keepAliveTime、unit、workQueue、threadFactory、handler。流程：先创核心线程，满后入队列，队列满后创非核心线程到 max，再满走拒绝策略。注意：队列用 LinkedBlockingQueue 无界时 max 不生效。' },
+    { q: 'MySQL Redo Log 和 Binlog 的区别及两阶段提交？', a: 'Redo Log：InnoDB 引擎层，物理日志，循环写，保证 crash recovery。Binlog：Server 层，逻辑日志，追加写，用于主从复制。两阶段提交：先写 Redo Log（prepare）→ 写 Binlog → 写 Redo Log（commit），保证两者一致性。' },
+    { q: 'Redis 持久化 RDB 和 AOF 的对比及混合持久化？', a: 'RDB：二进制快照，恢复快但可能丢数据。AOF：追加命令日志，更安全但文件大恢复慢。混合持久化（4.0+）：AOF 重写时前半段写 RDB 格式，后半段追加 AOF，兼顾恢复速度和数据安全。生产推荐混合模式。' },
+    { q: 'Spring Security 6 的核心过滤链和认证流程？', a: 'SecurityFilterChain 包含 N 个 Filter，核心是 UsernamePasswordAuthenticationFilter。请求 → FilterChainProxy 匹配链 → AuthenticationManager 认证 → AuthenticationProvider 验证 → UserDetailsService 加载用户 → SecurityContext 存储。6.0 移除 WebSecurityConfigurerAdapter，改用 Lambda DSL。' },
+    { q: 'Dubbo SPI 与 Java SPI 的区别？Dubbo SPI 的自适应扩展？', a: 'Java SPI 一次性加载所有实现，Dubbo SPI 按 key 按需加载（读取 META-INF/dubbo/ 文件）。自适应扩展：@Adaptive 注解生成代理类，运行时根据 URL 参数动态选择实现。这是 Dubbo 微内核+插件架构的基础。' },
+    { q: '分布式事务的 Seata AT 模式原理？', a: '一阶段：拦截 SQL，生成 before/after undo log 存入 undo_log 表，本地事务提交。二阶段提交：删除 undo log。二阶段回滚：根据 undo log 反向补偿。全局锁保证隔离性。AT 模式对业务零侵入，但不支持嵌套事务。' },
+    { q: '虚拟线程的常见陷阱及与平台线程的混合使用建议？', a: '陷阱：synchronized 块内做 IO 会 pin 虚拟线程（Java 21 已修复部分）；ThreadLocal 大量使用导致内存膨胀；不要池化虚拟线程。建议：IO 密集用虚拟线程，CPU 密集用平台线程。新 API Thread.ofVirtual() 创建。' },
+    { q: 'Java 21 结构化并发（Structured Concurrency）的核心思想？', a: '用 StructuredTaskScope 管理子任务生命周期，父任务自动等待所有子任务完成。ShutdownOnFailure：任一失败则取消全部。ShutdownOnSuccess：任一成功则取消全部。比 CompletableFuture 更安全——不会有孤儿线程泄漏，异常传播更自然。' }
+  ]
+];
+
+function renderJavaQA(setIndex) {
+  const data = javaQADataSet[setIndex];
+  const container = document.getElementById('javaQA');
+  container.innerHTML = data.map((item, i) => `
+    <div class="qa-item">
+      <div class="qa-question"><span class="qa-num">${i + 1}</span><span>${item.q}</span></div>
+      <div class="qa-toggle" onclick="toggleAnswer(${i})">查看答案 ▾</div>
+      <div class="qa-answer" id="answer_${i}">${item.a}</div>
+    </div>
+  `).join('');
+  document.getElementById('counterJava').textContent = `第 ${setIndex + 1} 组 / 共 ${javaQADataSet.length} 组`;
+}
+
+function toggleAnswer(idx) {
+  const el = document.getElementById('answer_' + idx);
+  const toggle = el.previousElementSibling;
+  if (el.classList.contains('show')) {
+    el.classList.remove('show');
+    toggle.textContent = '查看答案 ▾';
+  } else {
+    el.classList.add('show');
+    toggle.textContent = '收起答案 ▴';
+  }
+}
+
+// ===================== 模块四：自媒体热点（3组数据轮换） =====================
+const topicsDataSet = [
+  // 第1组
+  [
+    { title: '「窗台晨光实验」——连续7天记录清晨光影变化', tip: '每天固定时间（7点左右）拍窗台/阳台，开实况模式定格露珠和树影，逆光拍摄突出轮廓，7张拼图形成时间序列，文案走"被光照醒的第N天"治愈系。' },
+    { title: '「雨天小确幸合集」——下雨天的治愈瞬间图鉴', tip: '慢镜模式拍雨滴落在花瓣/猫毛/水洼上的瞬间，冷暖对比构图（灰色雨幕+暖色路灯），空镜为主不露脸，配文走"淋湿的毛球和模糊的绿意"氛围感。' },
+    { title: '「Color Walk 色彩漫步」——选定一个颜色出门拍照', tip: '出门前选定一种颜色（如绿色），沿途只拍该色系的事物：树叶、栏杆、门牌、饮料瓶。最后9宫格拼图，色彩统一感极强，文案"今天的城市是绿色的"。' },
+    { title: '「一个人也很好」——独居日常的真实碎片记录', tip: '全程无滤镜直出，拍空镜+手部特写：泡咖啡的手、翻书的手、切菜的手。不追求精致，展示真实的出租屋烟火气，配文走"独居第N天，松弛感拉满"共鸣向。' },
+    { title: '「黄昏追光时刻」——傍晚天空的色彩渐变日记', tip: '仰拍天空跟拍移动的云朵，捕捉粉紫色渐变。不刻意构图，镜头跟随脚步晃动营造电影感。可做"一周晚霞合集"，每张标注拍摄时间，文案"被晚霞治愈的7个傍晚"。' }
+  ],
+  // 第2组
+  [
+    { title: '「通勤路上光影集」——上班路上的不经意之美', tip: '每天通勤路上拍一张光影：地铁口的阳光、公交窗外的树影斑驳、路灯下的雨夜倒影。用手机原生比例不裁切，30天合集拼成"通勤光影日历"，文案"上班路上被光击中的30个瞬间"。' },
+    { title: '「周末厨房实验」——一人食的精致与随性', tip: '俯拍（90度）桌面全景，暖色灯光+木质砧板打底。拍过程不拍成品：切菜的手、冒泡的锅、撒调料的瞬间。冷色调餐具配暖色食物制造对比，文案"周末花2小时为自己做一顿饭"。' },
+    { title: '「猫咪视角日记」——从猫的高度看世界', tip: '蹲下来甚至趴下来拍，镜头高度 30-50cm。拍猫眼中的家：椅子腿的森林、地毯的平原、窗台的瞭望塔。用连拍模式抓拍猫的动态，黑白滤镜增加质感，文案"如果我是猫，这是我的王国"。' },
+    { title: '「旧物改造手记」——把舍不得扔的东西变成艺术品', tip: '拍改造前后对比图（同一角度同一光线）。过程图用平铺排列展示材料，成品图用特写+虚化背景。暖色调+做旧滤镜，文案"奶奶的旧毛线变成了..."故事感拉满。' },
+    { title: '「城市纹理收集」——脚下的被忽略的几何之美', tip: '只拍地面：井盖的纹样、地砖的拼接、雨后水洼的倒影、落叶铺成的地毯。俯拍（垂直90度），用9宫格拼图展示不同纹理的对比，文案"城市脚下的9种纹理"冷门选题极易出圈。' }
+  ],
+  // 第3组
+  [
+    { title: '「咖啡店角落美学」——不同咖啡馆的同一角落', tip: '每去一家咖啡馆就拍同一构图：靠窗位+杯子+一本书。用固定的拍摄角度（45度俯拍），不同的店形成系列感。后期统一色调（建议胶片风），文案"第N家咖啡馆的同一个角落"。' },
+    { title: '「四季窗景对比」——同一扇窗拍一年', tip: '选定家中一扇窗，每个季节拍一张同样角度的照片。春绿、夏蓝、秋黄、冬白，四宫格拼图极具时间张力。注意：固定机位（在窗框上贴标记点），文案"同一扇窗，四种人间"。' },
+    { title: '「菜市场色彩巡礼」——被忽略的生活调色盘', tip: '周末早上去菜市场，拍蔬菜水果的天然色彩排列：红椒堆、绿叶捆、橙色南瓜。俯拍+平铺构图，不加滤镜展示食材本真色彩。文案"菜市场的色彩比美术馆还丰富"反差感选题。' },
+    { title: '「夜晚霓虹碎片」——城市夜间的光影拼贴', tip: '天黑后出门散步，用手机长曝光拍霓虹灯牌、车灯轨迹、橱窗反光。冷暖对比是关键：蓝色夜空+暖色灯光。拍局部不拍全景，文案"夜晚的城市会发光"赛博朋克氛围感。' },
+    { title: '「手帐排版灵感」——把日常过成诗的视觉化', tip: '俯拍手帐本全景+局部特写交替。用干花、票据、邮票做拼贴，手写字体配简笔画。关键是留白——不要排满，留出呼吸感。文案"本周生活碎片已归档"文艺青年高互动选题。' }
+  ]
+];
+
+function renderTopics(setIndex) {
+  const data = topicsDataSet[setIndex];
+  const container = document.getElementById('topics');
+  container.innerHTML = data.map((t, i) => `
+    <div class="topic-item">
+      <div class="topic-title"><span class="num">${i + 1}.</span>${t.title}</div>
+      <div class="topic-tip">${t.tip}</div>
+    </div>
+  `).join('');
+  document.getElementById('counterTopic').textContent = `第 ${setIndex + 1} 组 / 共 ${topicsDataSet.length} 组`;
+}
+
+// ===================== 刷新逻辑 =====================
+function refreshContent(type) {
+  const btnMap = { ai: 'refreshAI', java: 'refreshJava', topic: 'refreshTopic' };
+  const containerMap = { ai: 'aiNews', java: 'javaQA', topic: 'topics' };
+  const renderMap = { ai: renderAINews, java: renderJavaQA, topic: renderTopics };
+  const totalMap = { ai: aiNewsDataSet.length, java: javaQADataSet.length, topic: topicsDataSet.length };
+
+  const btn = document.getElementById(btnMap[type]);
+  const container = document.getElementById(containerMap[type]);
+
+  // 旋转动画
+  btn.classList.add('spinning');
+  btn.disabled = true;
+
+  // 内容淡出
+  container.classList.add('refreshing');
+
+  setTimeout(() => {
+    // 轮换到下一组
+    refreshIndex[type] = (refreshIndex[type] + 1) % totalMap[type];
+    renderMap[type](refreshIndex[type]);
+
+    // 淡入
+    container.classList.remove('refreshing');
+
+    // 按钮恢复
+    setTimeout(() => {
+      btn.classList.remove('spinning');
+      btn.disabled = false;
+    }, 200);
+
+    const labels = { ai: 'AI 热点', java: '面试题', topic: '自媒体选题' };
+    showToast(`🔄 ${labels[type]}已刷新 · 第 ${refreshIndex[type] + 1} 组`);
+  }, 400);
+}
+
+// ===================== 初始化 =====================
+function init() {
+  initHero();
+  renderDateNav();
+  renderTodos();
+  renderAINews(0);
+  renderJavaQA(0);
+  renderTopics(0);
+
+  document.getElementById('todoInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') addTodo();
+  });
+
+  setTimeout(() => {
+    if (window.wx && window.wx.miniProgram) {
+      try { window.wx.miniProgram.postMessage({ data: { type: 'page_ready' } }); } catch(e) {}
+    }
+  }, 100);
+}
+
+init();
+</script>
+</body>
+</html>
